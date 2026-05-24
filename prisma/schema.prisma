@@ -1,0 +1,189 @@
+// Tarot Web - Prisma Schema
+// PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ========== 用户与认证 ==========
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Plan {
+  FREE
+  MONTHLY
+  YEARLY
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  hashedPassword String?
+  role          Role      @default(USER)
+
+  // 会员
+  plan          Plan      @default(FREE)
+  planExpiresAt DateTime?
+
+  // 每日免费占卜次数（每日 0 点重置）
+  freeCreditsLeft Int      @default(3)
+  creditsResetAt  DateTime @default(now())
+
+  accounts  Account[]
+  sessions  Session[]
+  readings  Reading[]
+  dailyCards DailyCard[]
+  orders    Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// NextAuth 标准模型
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ========== 塔罗牌 ==========
+
+enum Arcana {
+  MAJOR
+  MINOR
+}
+
+enum Suit {
+  WANDS    // 权杖
+  CUPS     // 圣杯
+  SWORDS   // 宝剑
+  PENTACLES // 星币
+}
+
+model Card {
+  id           String   @id // 例如: major-00-fool / minor-wands-01-ace
+  number       Int
+  arcana       Arcana
+  suit         Suit?
+  nameZh       String
+  nameEn       String
+  imageUrl     String   // /cards/major-00-fool.jpg
+  element      String?
+  keywordsUp   String[] // 正位关键词
+  keywordsDown String[] // 逆位关键词
+  meaningUp    String   @db.Text  // 正位详细含义
+  meaningDown  String   @db.Text  // 逆位详细含义
+  loveUp       String?  @db.Text  // 爱情正位
+  loveDown     String?  @db.Text
+  careerUp     String?  @db.Text  // 事业正位
+  careerDown   String?  @db.Text
+  healthUp     String?  @db.Text
+  healthDown   String?  @db.Text
+}
+
+// 牌阵定义
+model Spread {
+  id          String   @id @default(cuid())
+  slug        String   @unique // single / three-card / celtic-cross / love / career / yes-no / year
+  nameZh      String
+  description String
+  positions   Json     // [{index: 0, nameZh: "过去", meaning: "..."}]
+  cardCount   Int
+  isPremium   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  readings    Reading[]
+}
+
+// 一次完整占卜记录
+model Reading {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  spreadId     String
+  spread       Spread   @relation(fields: [spreadId], references: [id])
+  question     String
+  // [{cardId, position, reversed}]
+  drawnCards   Json
+  aiInterpret  String?  @db.Text
+  isPublic     Boolean  @default(false)
+  shareSlug    String?  @unique
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// 每日一牌（每用户每天唯一）
+model DailyCard {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId    String
+  reversed  Boolean
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+  @@index([userId])
+}
+
+// ========== 订单（占位，第二版接支付）==========
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  amount          Int         // 单位：分
+  currency        String      @default("CNY")
+  status          OrderStatus @default(PENDING)
+  provider        String?     // stripe / alipay / wechat
+  providerOrderId String?
+  product         String      // monthly / yearly / single-reading
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}

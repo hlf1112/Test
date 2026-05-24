@@ -1,0 +1,21 @@
+version: "3.9"
+
+# 本地开发用的 PostgreSQL 实例
+# 启动: docker compose up -d
+# 连接: postgresql://tarot:tarot@localhost:5432/tarot
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tarot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tarot
+      POSTGRES_PASSWORD: tarot
+      POSTGRES_DB: tarot
+    ports:
+      - "5432:5432"
+    volumes:
+      - tarot_pg_data:/var/lib/postgresql/data
+
+volumes:
+  tarot_pg_data:

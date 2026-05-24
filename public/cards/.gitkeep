@@ -1,0 +1,4 @@
+# 78 张塔罗牌正面图存放目录
+# 命名规则：与 src/data/cards.ts 中 imageUrl 一致
+# 例如：major-00-fool.jpg / minor-wands-01-ace.jpg
+# 暂未提供图片时，TarotCard 组件会自动展示 CSS 渲染的回退牌面。

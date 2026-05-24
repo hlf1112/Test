@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: ui-serif, Georgia, "Songti SC", "STSong", serif;
+}
+
+html,
+body {
+  background: theme(colors.ink.950);
+  color: theme(colors.mystic.100);
+  font-family: var(--font-sans);
+  min-height: 100%;
+}
+
+body {
+  background-image: radial-gradient(
+      ellipse at top,
+      rgba(104, 57, 245, 0.18) 0%,
+      transparent 50%
+    ),
+    radial-gradient(ellipse at bottom right, rgba(232, 154, 8, 0.06) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+/* 隐藏 input number 上下箭头 */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(104, 57, 245, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(104, 57, 245, 0.5);
+}
+
+/* 文章排版 */
+.prose-mystic h2 {
+  @apply text-xl font-semibold text-mystic-100 mt-6 mb-3 border-l-4 border-gold-500/60 pl-3;
+}
+.prose-mystic h3 {
+  @apply text-lg font-medium text-mystic-200 mt-4 mb-2;
+}
+.prose-mystic p {
+  @apply text-mystic-200/90 leading-relaxed mb-3;
+}
+.prose-mystic blockquote {
+  @apply border-l-2 border-gold-500/40 pl-4 italic text-mystic-300/80 my-3;
+}
+.prose-mystic ul {
+  @apply list-disc list-outside ml-5 space-y-1 text-mystic-200/90 mb-3;
+}
+.prose-mystic ol {
+  @apply list-decimal list-outside ml-5 space-y-1 text-mystic-200/90 mb-3;
+}
+.prose-mystic strong {
+  @apply text-gold-300 font-semibold;
+}
+.prose-mystic em {
+  @apply text-mystic-300/80;
+}
+.prose-mystic hr {
+  @apply border-mystic-700/40 my-6;
+}
